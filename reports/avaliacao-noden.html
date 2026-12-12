@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliação do site Noden</title>
+<meta name="claude:search" content="Relatório de avaliação de uma landing page de app de notas, com notas de 0 a 10 por critério antes e depois da reformulação num gráfico de halteres, tabela, lista de mudanças, skills usadas e pendências. Visual escuro e claro com azul e verde-menta. Parecido com um boletim ou scorecard de auditoria de site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181a,#eef0f1);--soft:light-dark(#5f666c,#a3aaaf);--line:light-dark(#e3e6e8,#2a2e32);--card:light-dark(#f5f7f8,#1a1d20);--accent:light-dark(#0b7d63,#98e4cd);--before:light-dark(#84b9f3,#1b64be);--after:light-dark(#1b64be,#519ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px}
+h2{font-size:24px;letter-spacing:-.02em;margin:48px 0 14px}
+p{max-width:70ch}.lead{font-size:18px;color:var(--soft);margin:0}
+a{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:28px 0 8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.1}
+.kpi span{color:var(--soft);font-size:14px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.chart{border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;background:var(--card)}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 92px;gap:14px;align-items:center;min-height:44px}
+.row .name{font-size:15px}
+.track{position:relative;height:28px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/10% 100%}
+.bar{position:absolute;top:13px;height:2px;background:var(--soft);opacity:.55}
+.dot{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--card);cursor:default;border:0;padding:0}
+.dot:after{content:'';position:absolute;inset:-10px}
+.dot.b{background:var(--before)}.dot.a{background:var(--after)}
+.vals{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;text-align:right}
+.vals b{color:var(--ink)}
+.axis{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 92px;gap:14px;font-size:12px;color:var(--soft);padding-top:4px}
+.axis div{display:flex;justify-content:space-between}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:7px;opacity:0;transition:opacity .12s;z-index:5}
+details{margin-top:12px}summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box h3{margin:0 0 8px;font-size:17px}
+.box ul{margin:0;padding-left:18px;color:var(--soft)}.box li{margin:5px 0}.box li b{color:var(--ink)}
+.skill{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.skill code{font-size:13px;background:var(--card);border:1px solid var(--line);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.skill span{color:var(--soft)}
+.todo li{margin:8px 0}
+.note{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 74px}.row .name{grid-column:1/-1;margin-top:8px}.track{grid-column:1}.axis>span:first-child{display:none}.skill{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>O site do Noden subiu de 7,4 para 9,3 de média. Só a confiança segue abaixo de 9.</h1>
+<p class="lead">Avaliação da landing page em 12/12/2026, antes e depois da reformulação, comparada com Notion, Obsidian, Capacities, Reflect, Heptabase, Craft e Anytype.</p>
+
+<div class="kpis">
+<div class="kpi"><b>7,4 → 9,3</b><span>média dos 9 critérios</span></div>
+<div class="kpi"><b>+3,5</b><span>maior salto: recursos de IA</span></div>
+<div class="kpi"><b>6,5</b><span>confiança: depende de dados reais seus</span></div>
+<div class="kpi"><b>3 de 9</b><span>critérios em 10</span></div>
+</div>
+
+<h2>Nota por critério</h2>
+<div class="legend"><span><i style="background:var(--before)"></i>Site original</span><span><i style="background:var(--after)"></i>Versão nova</span></div>
+<div class="chart" id="chart" role="img" aria-label="Notas de 0 a 10 por critério, antes e depois; os valores estão também na tabela abaixo"></div>
+<details><summary>Ver como tabela</summary><table><thead><tr><th>Critério</th><th>Antes</th><th>Depois</th><th>O que mudou</th></tr></thead><tbody id="tbl"></tbody></table></details>
+<p class="note">Notas dadas por mim a partir dos prints, do código e da comparação com as referências; não são medições de usuários.</p>
+
+<h2>O que a pesquisa mudou nesta rodada</h2>
+<div class="grid">
+<div class="box"><h3>IA (padrão Capacities e Reflect)</h3><ul><li>Linha <b>“Li: …”</b> mostra o que a IA leu</li><li>Botões <b>Aplicar / Agora não</b> antes de mudar algo</li><li>Grade de verbos: resumir, reorganizar, preencher tabelas, criar subpáginas, conectar, ler nota fiscal</li></ul></div>
+<div class="box"><h3>Planos (padrão Obsidian)</h3><ul><li><b>“Você paga pela sincronização, não por recursos.”</b></li><li>Chamada final com <b>sem cartão</b> e <b>exporte quando quiser</b></li></ul></div>
+<div class="box"><h3>Confiança e download</h3><ul><li>Passo a passo do aviso do Windows (<b>Mais informações → Executar assim mesmo</b>) e o caso do Controle Inteligente de Aplicativos</li><li>FAQ nova: <b>“E se o Noden parar de existir?”</b></li><li>Rodapé com coluna <b>Download</b></li></ul></div>
+<div class="box"><h3>Código</h3><ul><li><b>5 bugs corrigidos</b> (diária errada, links para respostas fechadas, data da promoção, rodapé sem JS, atributo inútil)</li><li>Seletores mortos e todos os <b>!important</b> de componente removidos</li><li>Rolagem com 1 leitura por quadro; animação sem relayout</li><li>Contraste da aba selecionada corrigido no visualizador real</li></ul></div>
+</div>
+
+<h2>Skills usadas</h2>
+<div class="skill"><code>deep-research</code><span>4 pesquisas em paralelo (hero e navegação, IA, planos e download, prova social) e um relatório final.</span></div>
+<div class="skill"><code>code-review</code><span>Achou 5 problemas no código do site; todos corrigidos.</span></div>
+<div class="skill"><code>simplify</code><span>4 revisões (reuso, simplificação, eficiência, causa raiz); aplicadas as que não mudam o comportamento.</span></div>
+<div class="skill"><code>artifact-emulator</code><span>Abriu a página no visualizador real do Claude e achou o texto da aba invisível no hover.</span></div>
+<div class="skill"><code>dataviz</code><span>Este gráfico: forma de halteres e cores validadas para claro, escuro e daltonismo.</span></div>
+<div class="skill"><code>skill-creator</code><span>Nova skill <b>avaliar-site</b> com este processo, para você reutilizar.</span></div>
+
+<h2>Para chegar a 10 em tudo, falta você</h2>
+<ol class="todo">
+<li><b>Seção “Quem faz o Noden”</b>: seu nome, foto, cidade e um contato. É a troca mais barata para a confiança.</li>
+<li><b>3 a 5 depoimentos reais</b>, por perfil (estudante, oficina, loja), com canal de origem.</li>
+<li><b>Preço fixo da sincronização</b> escrito na página (“a partir de R$ X/mês”), em vez de só vir do banco.</li>
+<li><b>Política de privacidade e LGPD</b> numa página própria, linkada no rodapé.</li>
+<li><b>Changelog com datas</b> e, no download do Windows, versão, data e SHA-256 do instalador (ou assiná-lo).</li>
+</ol>
+<p class="note">Sites de referência fora de uso como modelo: o Mem encerra em 15/01/2027 e a tana.inc virou produto de reuniões.</p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const data=[
+['Design',8.5,9.5,'Seções variadas, grade de recursos, chamada final'],
+['Recursos de IA',6,9.5,'Chat simulado com “Li:”, Aplicar/Agora não e verbos'],
+['Textos',8,9.5,'Proposta clara, perfis de público, linguagem de sync'],
+['Navegação',8,10,'Download pelo aparelho, rodapé completo, voltar ao topo'],
+['Planos e conversão',7,9,'Dois planos lado a lado; falta preço fixo'],
+['Celular',8.5,10,'Sem quebra nem rolagem lateral'],
+['Acessibilidade',9,10,'Abas por teclado, contraste corrigido'],
+['SEO e desempenho',8,9.5,'Dados estruturados, menos CSS, rolagem mais leve'],
+['Confiança',4,6.5,'FAQ e aviso do Windows; faltam depoimentos e “quem faz”']
+];
+const f=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chart=document.getElementById('chart');
+chart.innerHTML=data.map(([n,b,a])=>`<div class="row"><span class="name">${esc(n)}</span><div class="track"><span class="bar" style="left:${b*10}%;width:${(a-b)*10}%"></span><button class="dot b" style="left:${b*10}%" data-t="${esc(n)} · antes: ${f(b)}" aria-label="${esc(n)}, antes ${f(b)}"></button><button class="dot a" style="left:${a*10}%" data-t="${esc(n)} · depois: ${f(a)}" aria-label="${esc(n)}, depois ${f(a)}"></button></div><span class="vals">${f(b)} → <b>${f(a)}</b></span></div>`).join('')+`<div class="axis"><span></span><div>${[0,2,4,6,8,10].map(v=>`<span>${v}</span>`).join('')}</div><span></span></div>`;
+document.getElementById('tbl').innerHTML=data.map(([n,b,a,w])=>`<tr><td>${esc(n)}</td><td class="n">${f(b)}</td><td class="n">${f(a)}</td><td>${esc(w)}</td></tr>`).join('');
+const tip=document.getElementById('tip');
+const show=e=>{const t=e.target.closest('.dot');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.t;const r=t.getBoundingClientRect();tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=(r.top-tip.offsetHeight-8)+'px';tip.style.opacity=1};
+chart.addEventListener('pointerover',show);chart.addEventListener('focusin',show);
+chart.addEventListener('pointerleave',()=>tip.style.opacity=0);chart.addEventListener('focusout',()=>tip.style.opacity=0);
+}
+</script>
+</body>
+</html>

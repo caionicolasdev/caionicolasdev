@@ -16,21 +16,22 @@ document.addEventListener('keydown',e=>{
 matchMedia('(max-width:960px)').addEventListener('change',()=>toggleMenu(false));
 
 /* Seção atual no menu */
-const anchors=all('#links a[href^="#"]');
+const anchors=all('#links a[href^="#"]'),targets=anchors.map(a=>$(a.hash));
+let queued=false;
 function highlight(){
-  const current=anchors.filter(a=>$(a.hash).getBoundingClientRect().top<=105).pop();
-  anchors.forEach(a=>{
-    if(a===current&&$(a.hash).getBoundingClientRect().bottom>105) a.setAttribute('aria-current','location');
+  queued=false;
+  const tops=targets.map(t=>t.getBoundingClientRect());
+  let cur=-1;tops.forEach((r,i)=>{if(r.top<=105)cur=i});
+  anchors.forEach((a,i)=>{
+    if(i===cur&&tops[i].bottom>105) a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   });
 }
-window.addEventListener('scroll',highlight,{passive:true});highlight();
+window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(highlight)}},{passive:true});highlight();
 
 /* Demonstração da viagem */
 const docs=all('.doc'),names=all('.pages span').map(s=>s.textContent),titles=docs.map(d=>d.querySelector('h2').textContent.trim()),edges=[[1,2,3,4],[0,3],[0,4],[0,1],[0,2]];
-let openIndex=0;
 function openDoc(n,from){
-  openIndex=n;
   docs.forEach((d,i)=>d.hidden=i!==n);
   $('#current').textContent=names[n];
   $('#change').textContent='Exemplo aberto. '+names[n];
@@ -44,9 +45,9 @@ function openDoc(n,from){
 }
 all('[data-go]').forEach(b=>b.onclick=()=>openDoc(+b.dataset.go,b));
 const inputs=all('.values input'),brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const budgetOk=()=>!inputs.some(i=>!i.validity.valid||!i.value);
+const budgetOk=()=>!inputs.some(i=>!i.validity.valid||!i.value),budgetSum=()=>inputs.reduce((s,i)=>s+Number(i.value),0);
 function total(){
-  $('.values output').textContent=budgetOk()?brl(inputs.reduce((s,i)=>s+Number(i.value),0)):'Use inteiros de 0 a 99.999';
+  $('.values output').textContent=budgetOk()?brl(budgetSum()):'Use inteiros de 0 a 99.999';
 }
 inputs.forEach(i=>i.oninput=total);
 all('.reset').forEach(b=>b.onclick=()=>{
@@ -68,10 +69,14 @@ modal.onclick=e=>{if(e.target===modal)modal.close()};
 const ua=navigator.userAgent,os=/android/i.test(ua)?'android':/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':/windows/i.test(ua)?'windows':'web';
 const pick=$('[data-os="'+os+'"]');
 if(pick){pick.classList.add('recommended');pick.parentElement.prepend(pick)}
-const smart=$('#smartdl'),labels={windows:['Baixar para Windows','https://caionicolasdev.github.io/noden/download/Noden.exe'],android:['Baixar para Android','https://caionicolasdev.github.io/noden/download/Noden.apk']};
-if(labels[os]){smart.querySelector('span').textContent=labels[os][0];smart.href=labels[os][1];smart.setAttribute('download','')}
-else if(os==='ios'){smart.querySelector('span').textContent='Instalar no iPhone';smart.href='#download'}
+const smart=$('#smartdl'),rowBtn=pick&&pick.querySelector('.btn');
+if(os==='windows'||os==='android'){smart.querySelector('span').textContent=rowBtn.textContent.trim();smart.href=rowBtn.href}
+else if(os==='ios')smart.querySelector('span').textContent='Instalar no iPhone';
 if(new URLSearchParams(location.search).get('d')==='celular'&&!location.hash)location.replace('#download');
+
+/* Abre a resposta quando um link aponta para ela */
+function openTarget(){const t=location.hash&&document.getElementById(location.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true}
+window.addEventListener('hashchange',openTarget);openTarget();
 
 /* Perfis */
 const tabs=all('[role=tab]');
@@ -96,19 +101,19 @@ function tasks(){
   return open.map(l=>l.textContent.trim());
 }
 function answer(kind){
-  const t=tasks(),sum=inputs.reduce((s,i)=>s+Number(i.value),0);
+  const t=tasks(),sum=budgetSum();
   if(kind==='resumo'){
-    return {title:'Resumo da viagem à Patagônia',items:['Sete dias entre El Calafate e El Chaltén, de 12 a 18 de março','Roteiro do glaciar Perito Moreno às trilhas','Orçamento atual: '+(budgetOk()?brl(sum):'com um valor inválido'),t.length+(t.length===1?' pendência':' pendências')+' entre tarefas e mochila'],end:'Quer que eu crie uma subpágina para cada dia do roteiro?'};
+    return {title:'Resumo da viagem à Patagônia',items:['Sete dias entre El Calafate e El Chaltén, de 12 a 18 de março','Roteiro do glaciar Perito Moreno às trilhas','Orçamento atual: '+(budgetOk()?brl(sum):'com um valor inválido'),t.length+(t.length===1?' pendência':' pendências')+' entre tarefas e mochila'],end:'Quer que eu crie uma subpágina para cada dia do roteiro?',trace:'Li: Patagônia, Roteiro, Orçamento e Mochila',done:'Criei 4 subpáginas dentro de Roteiro.'};
   }
   if(kind==='falta'){
-    return t.length?{title:'Ainda falta fazer',items:t,end:'Posso criar lembretes na agenda para cada uma.'}:{title:'Tudo pronto',items:['Todas as tarefas e itens da mochila estão marcados'],end:'Boa viagem!'};
+    return t.length?{title:'Ainda falta fazer',items:t,end:'Quer que eu crie um lembrete na Agenda para cada uma?',trace:'Li: Patagônia e Mochila',done:'Criei '+t.length+(t.length===1?' lembrete':' lembretes')+' na Agenda.'}:{title:'Tudo pronto',items:['Todas as tarefas e itens da mochila estão marcados'],end:'Boa viagem!',trace:'Li: Patagônia e Mochila'};
   }
   if(kind==='custo'){
-    if(!budgetOk())return {title:'Orçamento',items:['Um dos valores do orçamento está inválido. Use inteiros de 0 a 99.999.'],end:''};
+    if(!budgetOk())return {title:'Orçamento',items:['Um dos valores do orçamento está inválido. Use inteiros de 0 a 99.999.'],end:'',trace:'Li: Orçamento'};
     const [a,b,c]=inputs.map(i=>Number(i.value));
-    return {title:'Total da viagem: '+brl(sum),items:['Passagens: '+brl(a),'Hospedagem: '+brl(b)+' ('+brl(b/7)+' por noite)','Passeios: '+brl(c),'Por dia: '+brl(sum/7)],end:'Quer que eu lance esses valores em Finanças?'};
+    return {title:'Total da viagem: '+brl(sum),items:['Passagens: '+brl(a),'Hospedagem: '+brl(b)+' ('+brl(b/6)+' por noite, 6 noites)','Passeios: '+brl(c),'Por dia: '+brl(sum/7)],end:'Quer que eu lance esses valores em Finanças?',trace:'Li: Orçamento',done:'Lancei 3 despesas em Finanças.'};
   }
-  return {title:'Nota fiscal lida',items:['Loja de Montanha Ltda.','Jaqueta impermeável · R$ 389,90','Garrafa de água · R$ 59,90','Total: R$ 449,80'],end:'Adicionei os itens ao estoque e o gasto em Finanças. (Exemplo fictício.)'};
+  return {title:'Nota fiscal lida (exemplo fictício)',trace:'Li: foto da nota fiscal',done:'Itens adicionados ao estoque e gasto lançado em Finanças.',items:['Loja de Montanha Ltda.','Jaqueta impermeável · R$ 389,90','Garrafa de água · R$ 59,90','Total: R$ 449,80'],end:'Quer que eu adicione os itens ao estoque e lance o gasto em Finanças?'};
 }
 function bubble(cls,text){const p=document.createElement('div');p.className=cls;p.textContent=text;log.append(p);return p}
 let busy=false;
@@ -119,10 +124,18 @@ async function ask(btn){
   box.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';log.append(box);log.scrollTop=log.scrollHeight;
   await new Promise(r=>setTimeout(r,reduce?0:650));
   const a=answer(btn.dataset.ask);box.textContent='';
+  if(a.trace){const tr=document.createElement('small');tr.className='trace';tr.textContent=a.trace;box.append(tr)}
   const h=document.createElement('b');h.textContent=a.title;box.append(h);
   const ul=document.createElement('ul');box.append(ul);
   for(const it of a.items){const li=document.createElement('li');li.textContent=it;ul.append(li);if(!reduce){await new Promise(r=>setTimeout(r,140))}log.scrollTop=log.scrollHeight}
   if(a.end){const e=document.createElement('p');e.textContent=a.end;box.append(e)}
+  if(a.done){
+    const row=document.createElement('div');row.className='apply';
+    const yes=document.createElement('button'),no=document.createElement('button');
+    yes.textContent='Aplicar';no.textContent='Agora não';row.append(yes,no);box.append(row);
+    yes.onclick=()=>{row.remove();bubble('bot ok','✓ '+a.done+' (Simulação.)');log.scrollTop=log.scrollHeight};
+    no.onclick=()=>{row.remove();bubble('bot ok','Tudo bem, não mudei nada.');log.scrollTop=log.scrollHeight};
+  }
   box.removeAttribute('aria-busy');log.scrollTop=log.scrollHeight;
   all('.asks button').forEach(b=>b.disabled=false);busy=false;
 }
@@ -153,7 +166,8 @@ function renderPrices(data){
   }
   if(promo){
     const label=document.createElement('p');label.className='promo';
-    label.textContent=(data.promo_label||'Promoção')+(data.promo_until?' até '+new Date(data.promo_until).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'');
+    const day=/^(\d{4})-(\d{2})-(\d{2})$/.exec(data.promo_until||'');
+    label.textContent=(data.promo_label||'Promoção')+(data.promo_until?' até '+(day?day[3]+'/'+day[2]+'/'+day[1]:new Date(data.promo_until).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})):'');
     rows.unshift(label);
   }
   if(rows.length)prices.replaceChildren(...rows);
